@@ -13,6 +13,7 @@ NAV = {'index': 'Inicio', 'projects': 'Proyectos', 'certifications': 'Certificac
 ROUTES = {key: 'index.html' if key == 'index' else f'src/pages/{key}.html' for key in NAV}
 ICONS = {
     'arrow': 'M4 12h16m-7-7 7 7-7 7',
+    'down': 'M12 5v14m-7-7 7 7 7-7',
     'external': 'M5 19 19 5M6 5h13v13',
     'cloud': 'M6 19a5 5 0 0 1-.9-9.92A7 7 0 0 1 18.8 10 4.5 4.5 0 0 1 18 19Z',
     'devops': 'M12 12C9 8 8 7 6 7a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z',
@@ -97,7 +98,7 @@ def page(section, title, description, body, profile, base, filename):
   </div></header>
   <main class="wrap" id="contenido">{body}</main>
   <footer class="wrap" id="contacto" tabindex="-1">
-    <h2>Contacto<span>.</span></h2><div class="social">{social(profile, True, prefix)}</div>
+    <h2>Contacto</h2><div class="social">{social(profile, True, prefix)}</div>
   </footer>
 </body>
 </html>
@@ -106,9 +107,6 @@ def page(section, title, description, body, profile, base, filename):
 
 def home(p):
     roles = ''.join(f'<b>{esc(item["role"])}</b>' for item in p['specialties'])
-    skills = ''.join(f'''<article class="card"><div class="row"><i>{icon(item['icon'])}</i>
-      <small>0{n}</small></div><h3>{esc(item['title'])}</h3><p>{esc(item['description'])}</p></article>'''
-                     for n, item in enumerate(p['specialties'], 1))
     jobs = ''.join(f'''<article class="job"><strong>{esc(j['period'])}</strong><div>
       <h3>{esc(j['position'])} · {esc(j['organization'])}</h3><p>{esc(j['description'])}</p></div></article>'''
                    for j in p['experience'])
@@ -116,7 +114,7 @@ def home(p):
     <section class="hero">
       <div>
         <p class="intro">Hola, soy</p>
-        <h1>{esc(p['firstName'])}<br>{esc(p['lastName'])}<span>.</span></h1>
+        <h1>{esc(p['firstName'])}<br>{esc(p['lastName'])}</h1>
         <p class="roles">{roles}</p>
         <p class="lead">{esc(p['introduction'])}</p>
         <div class="actions"><a class="button" href="{ROUTES['projects']}">Ver proyectos {icon('arrow')}</a>
@@ -132,9 +130,9 @@ def home(p):
           <path d="M343 40l12-34m6 48 32-24m-20 45 32-4" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
         </svg>
       </div>
+      <a class="scroll-cue" href="#trayectoria">Desplázate para continuar {icon('down')}</a>
     </section>
-    <section class="block"><h2>Especialidades<span>.</span></h2><div class="grid">{skills}</div></section>
-    <section class="block"><h2>Trayectoria profesional<span>.</span></h2><p>{esc(p['biography'])}</p>{jobs}</section>
+    <section class="block" id="trayectoria"><h2>Trayectoria profesional</h2><p>{esc(p['biography'])}</p>{jobs}</section>
     '''
 
 
@@ -158,7 +156,7 @@ def project(item, url='', detail=False):
       <p><b>Responsabilidad:</b> {esc(item['responsibility'])}</p><p>{tech}</p>'''
     if detail:
         return f'''<article class="detail"><a href="../projects.html">← Volver a proyectos</a>
-          {example(item)}<h1>{title}<span>.</span></h1>{summary}<h2>El proyecto</h2><p>{esc(item['details'])}</p></article>'''
+          {example(item)}<h1>{title}</h1>{summary}<h2>El proyecto</h2><p>{esc(item['details'])}</p></article>'''
     action = f'<b class="action">Ver proyecto {icon("arrow")}</b>' if url else ''
     return card(item, f'<h2>{title}</h2>{summary}{action}', url, f' data-sector="{esc(item["sector"])}"')
 
@@ -226,7 +224,7 @@ def render(details=None):
     for key, title, desc, controls, listing in sections:
         if listing is None:
             listing = ''.join(credential_or_event(i, key == 'certifications') for i in load(key))
-        add(key, title, desc, f'''<section class="listing"><h1>{title}<span>.</span></h1>{controls}
+        add(key, title, desc, f'''<section class="listing"><h1>{title}</h1>{controls}
         <div class="grid">{listing or '<p>Sin entradas publicadas.</p>'}</div></section>''')
     return pages
 

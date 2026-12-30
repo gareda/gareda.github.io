@@ -47,7 +47,7 @@ nav [aria-current] { border-color: var(--accent); }
 .button:hover { color: white; background: #a83808; border-color: #a83808; }
 .outline { background: transparent; color: var(--ink); padding: 9px 19px; gap: 10px; }
 .outline:hover { background: var(--ink); border-color: var(--ink); }
-.hero { display: grid; grid-template-columns: 57% 43%; align-items: center; padding: clamp(58px, 6vw, 90px) 0; }
+.hero { position: relative; display: grid; grid-template-columns: 57% 43%; align-items: center; min-height: calc(100vh - 89px); min-height: calc(100svh - 89px); padding: 48px 0 88px; }
 .intro, small { font: bold .85rem/1.5 monospace; letter-spacing: .12em; text-transform: uppercase; }
 .intro { gap: 13px; color: var(--ink); }
 .intro::before { content: ''; background: var(--accent); width: 36px; height: 3px; }
@@ -66,6 +66,8 @@ p { color: var(--muted); }
 .social img { filter: brightness(.12); }
 .social a:hover img { filter: brightness(.45); }
 .actions .social::before { content: ''; height: 24px; border-left: 1px solid #cbc9c5; margin-right: 5px; }
+.scroll-cue { position: absolute; bottom: 20px; left: 50%; display: flex; align-items: center; gap: 9px; transform: translateX(-50%); font-size: .9rem; font-weight: 700; white-space: nowrap; }
+.scroll-cue .icon { color: #ae3804; }
 .portrait { width: 79%; margin-left: 13%; position: relative; border-radius: 50%; background: var(--accent); }
 .portrait img { display: block; width: 100%; border-radius: inherit; filter: grayscale(1); transform: translate(-3%, -2%); }
 .portrait svg { position: absolute; inset: 0; width: 100%; overflow: visible; fill: var(--accent); }
@@ -105,7 +107,7 @@ li { background: #f3f2ee; border-radius: 5px; padding: 3px 8px; font-size: .83re
   .bar { flex-wrap: wrap; padding-top: 16px; gap: 12px; }
   nav { order: 3; width: 100%; justify-content: space-between; gap: 6px; }
   nav a { font-size: clamp(.76rem, 3.45vw, .94rem); }
-  .hero { grid-template-columns: 1fr; padding: 42px 0; gap: 48px; }
+  .hero { grid-template-columns: 1fr; min-height: calc(100vh - 110px); min-height: calc(100svh - 110px); padding: 42px 0 88px; gap: 48px; }
   .hero h1 { font-size: min(10.9vw, 72px); }
   .portrait { width: min(65vw, 320px); margin: 0 auto; }
   .job { grid-template-columns: auto; }
