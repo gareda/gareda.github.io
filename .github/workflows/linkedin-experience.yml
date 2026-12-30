@@ -1,0 +1,66 @@
+name: Sincronizar trayectoria de LinkedIn
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+    inputs:
+      push_v2:
+        description: Guardar el resultado en v2 (no desplegar producción desde main)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linkedin-experience
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # GitHub cron events run from the default branch; always process and update v2.
+    if: github.event_name == 'schedule' || github.ref == 'refs/heads/v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: v2
+          persist-credentials: false
+      - name: Consultar LinkedIn y actualizar la trayectoria
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+        run: python3 scripts/sync_linkedin.py
+      - name: Regenerar y probar el sitio
+        run: |
+          python3 scripts/build.py
+          python3 -m unittest -v
+          git diff --check
+      - name: Guardar vista previa descargable (sin desplegar)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vista-previa-v2-${{ github.run_number }}
+          path: |
+            index.html
+            src/
+          retention-days: 3
+      - name: Guardar el commit de sincronización solo en v2
+        if: github.event_name == 'schedule' || inputs.push_v2
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_SYNC_TOKEN }}
+        run: |
+          if git diff --quiet -- src/data/profile.json index.html; then
+            exit 0
+          fi
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo 'Configura PAGES_SYNC_TOKEN con permiso Contents: Read and write para actualizar v2.' >&2
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- src/data/profile.json index.html
+          git commit -m 'Actualizar trayectoria profesional desde LinkedIn'
+          # Un push con GITHUB_TOKEN no activa GitHub Pages al publicar desde una rama.
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/v2

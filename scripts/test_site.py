@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 
-from build import ROOT, MARK, build, load, render
+from scripts.build import ROOT, MARK, build, load, render
 
 
 class Document(HTMLParser):

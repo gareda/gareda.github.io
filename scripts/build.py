@@ -6,7 +6,7 @@ from html import escape as esc
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
 MARK = '<!-- Generado por build.py -->'
 NAV = {'index': 'Inicio', 'projects': 'Proyectos', 'certifications': 'Certificaciones', 'events': 'Eventos'}
@@ -107,9 +107,11 @@ def page(section, title, description, body, profile, base, filename):
 
 def home(p):
     roles = ''.join(f'<b>{esc(item["role"])}</b>' for item in p['specialties'])
-    jobs = ''.join(f'''<article class="job"><strong>{esc(j['period'])}</strong><div>
-      <h3>{esc(j['position'])} · {esc(j['organization'])}</h3><p>{esc(j['description'])}</p></div></article>'''
-                   for j in p['experience'])
+    jobs = []
+    for job in p['experience']:
+        description = f'<p>{esc(job["description"])}</p>' if job['description'] else ''
+        jobs.append(f'''<article class="job"><strong>{esc(job['period'])}</strong><div>
+      <h3>{esc(job['position'])} · {esc(job['organization'])}</h3>{description}</div></article>''')
     return f'''
     <section class="hero">
       <div>
@@ -132,7 +134,7 @@ def home(p):
       </div>
       <a class="scroll-cue" href="#trayectoria">Desplázate para continuar {icon('down')}</a>
     </section>
-    <section class="block" id="trayectoria"><h2>Trayectoria profesional</h2><p>{esc(p['biography'])}</p>{jobs}</section>
+    <section class="block" id="trayectoria"><h2>Trayectoria profesional</h2><p>{esc(p['biography'])}</p>{''.join(jobs)}</section>
     '''
 
 
