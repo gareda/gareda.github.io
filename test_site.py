@@ -19,9 +19,18 @@ class Document(HTMLParser):
 
 
 class Portfolio(unittest.TestCase):
+    def test_internal_schema_uses_english_keys(self):
+        self.assertEqual(set(load('config')), {'siteUrl', 'projectDetails'})
+        profile = load('profile')
+        self.assertTrue({'firstName', 'lastName', 'introduction', 'biography', 'specialties', 'experience', 'socialLinks'} <= profile.keys())
+        for key in ('projects', 'certifications', 'events'):
+            for item in load(key):
+                self.assertIn('isExample', item)
+                self.assertNotIn('ejemplo', item)
+
     def test_generated_files(self):
         expected = render()
-        self.assertTrue({'index.html', 'src/paginas/proyectos.html', 'src/paginas/certificaciones.html', 'src/paginas/eventos.html'} <= expected.keys())
+        self.assertTrue({'index.html', 'src/pages/projects.html', 'src/pages/certifications.html', 'src/pages/events.html'} <= expected.keys())
         for name, text in expected.items():
             self.assertEqual((ROOT / name).read_text(), text, name)
         for path in ROOT.rglob('*.html'):
@@ -55,17 +64,17 @@ class Portfolio(unittest.TestCase):
     def test_details_switch(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            manual = root / 'src/paginas/proyectos/manual.html'
+            manual = root / 'src/pages/projects/manual.html'
             manual.parent.mkdir(parents=True)
             manual.write_text('manual')
             for enabled in (True, False):
                 build(root, enabled)
-                listing = (root / 'src/paginas/proyectos.html').read_text()
+                listing = (root / 'src/pages/projects.html').read_text()
                 cards = [(t, a) for t, a in Document(listing).tags if 'data-sector' in a]
-                self.assertEqual(len(cards), len(load('proyectos')))
-                for (tag, attrs), item in zip(cards, load('proyectos')):
-                    filename = f'proyectos/{item["id"]}.html'
-                    self.assertEqual((root / 'src/paginas' / filename).exists(), enabled)
+                self.assertEqual(len(cards), len(load('projects')))
+                for (tag, attrs), item in zip(cards, load('projects')):
+                    filename = f'projects/{item["id"]}.html'
+                    self.assertEqual((root / 'src/pages' / filename).exists(), enabled)
                     self.assertEqual(attrs.get('href'), filename if enabled else None)
                     self.assertEqual(tag, 'a' if enabled else 'article')
                 self.assertEqual(manual.read_text(), 'manual')
@@ -74,14 +83,14 @@ class Portfolio(unittest.TestCase):
 
     def test_examples_and_credentials(self):
         pages = render()
-        for key in ('proyectos', 'eventos', 'certificaciones'):
-            text = pages[f'src/paginas/{key}.html']
-            self.assertEqual(text.count('Ejemplo ficticio'), sum(i['ejemplo'] for i in load(key)))
-        certs = Document(pages['src/paginas/certificaciones.html']).tags
+        for key in ('projects', 'events', 'certifications'):
+            text = pages[f'src/pages/{key}.html']
+            self.assertEqual(text.count('Ejemplo ficticio'), sum(i['isExample'] for i in load(key)))
+        certs = Document(pages['src/pages/certifications.html']).tags
         images = [a['src'] for t, a in certs if t == 'img' and a.get('class') == 'badge']
-        self.assertEqual(images, ['../images/certificaciones/' + i['imagen'] for i in load('certificaciones')])
+        self.assertEqual(images, ['../images/certifications/' + i['image'] for i in load('certifications')])
         cards = [a for _, a in certs if a.get('class') == 'card']
-        self.assertEqual(len(cards), len(load('certificaciones')))
-        for attrs, cert in zip(cards, load('certificaciones')):
+        self.assertEqual(len(cards), len(load('certifications')))
+        for attrs, cert in zip(cards, load('certifications')):
             url = cert.get('url') or ''
             self.assertEqual(attrs.get('href'), url if url.startswith('https://') else None)

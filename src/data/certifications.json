@@ -1,0 +1,40 @@
+[
+  {
+    "isExample": false,
+    "name": "Azure Administrator Associate",
+    "issuer": "Microsoft",
+    "image": "azure-administrator.png",
+    "url": "https://learn.microsoft.com/en-us/users/gareda/credentials/f59974cfa025af12"
+  },
+  {
+    "isExample": false,
+    "name": "Azure Security Engineer Associate",
+    "issuer": "Microsoft",
+    "image": "azure-security.png",
+    "url": "https://learn.microsoft.com/en-us/users/gareda/credentials/5f1a6a4620b86f31"
+  },
+  {
+    "isExample": false,
+    "name": "HashiCorp Certified: Terraform Associate (003)",
+    "issuer": "IBM Professional Certification",
+    "image": "terraform-associate.png",
+    "status": "Caducada",
+    "url": "https://www.credly.com/badges/43179936-d27e-4ff3-a9a7-783c5e35c669/linked_in_profile"
+  },
+  {
+    "isExample": false,
+    "name": "Terraform: HashiCorp Implementation Partner (CHIP)",
+    "issuer": "HashiCorp Professional Services",
+    "image": "terraform-chip.png",
+    "status": "Caducada",
+    "url": "https://www.credly.com/badges/278eb0a7-3a56-4951-b66b-547e57f3c9d8/linked_in_profile"
+  },
+  {
+    "isExample": true,
+    "name": "Cloud Platform Designer",
+    "issuer": "Academia Nube Norte",
+    "image": "example.svg",
+    "date": "Mayo de 2025",
+    "url": "[URL_DE_ACREDITACIÓN]"
+  }
+]

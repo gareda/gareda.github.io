@@ -1,0 +1,18 @@
+[
+  {
+    "isExample": true,
+    "name": "Foro Nube Abierta",
+    "date": "12 de junio de 2025",
+    "location": "Madrid",
+    "role": "Ponente",
+    "session": "De un prototipo a una plataforma en Azure: cómo organizar las redes, las identidades y los entornos de desarrollo."
+  },
+  {
+    "isExample": true,
+    "name": "Encuentro de Plataformas",
+    "date": "8 de marzo de 2024",
+    "location": "En línea",
+    "role": "Ponente",
+    "session": "Taller práctico sobre cómo probar cambios de infraestructura antes de desplegarlos con Terraform."
+  }
+]

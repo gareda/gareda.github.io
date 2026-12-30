@@ -1,0 +1,38 @@
+{
+  "firstName": "Daniel",
+  "lastName": "Garrido Sánchez",
+  "introduction": "Diseño infraestructuras en Microsoft Azure y trabajo con equipos y clientes para convertir necesidades de negocio en soluciones en la nube.",
+  "biography": "Vivo y respiro tecnología. Disfruto aprendiendo y experimentando con las últimas innovaciones. Si son un reto, es lo mío.",
+  "experience": [
+    {
+      "period": "[PERIODO]",
+      "organization": "[ORGANIZACIÓN]",
+      "position": "Cloud Architect",
+      "description": "Trabajo en la arquitectura de infraestructura para entornos empresariales en la nube pública de Azure. Mantengo un diálogo continuo con los clientes y coordino pequeños equipos con metodologías ágiles."
+    }
+  ],
+  "specialties": [
+    {
+      "icon": "cloud",
+      "role": "Cloud Architect",
+      "title": "Arquitectura cloud",
+      "description": "Diseño de infraestructuras empresariales en la nube pública de Microsoft Azure."
+    },
+    {
+      "icon": "devops",
+      "role": "DevOps Engineer",
+      "title": "DevOps",
+      "description": "Colaboración entre desarrollo y operaciones para mejorar la entrega de software."
+    },
+    {
+      "icon": "layers",
+      "role": "Platform Engineer",
+      "title": "Platform Engineering",
+      "description": "Diseño de plataformas que facilitan el trabajo de los equipos de desarrollo."
+    }
+  ],
+  "socialLinks": {
+    "LinkedIn": "https://www.linkedin.com/in/danielgarridosanchez/",
+    "GitHub": "https://github.com/gareda"
+  }
+}

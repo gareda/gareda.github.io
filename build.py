@@ -9,8 +9,8 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 MARK = '<!-- Generado por build.py -->'
-NAV = {'index': 'Inicio', 'proyectos': 'Proyectos', 'certificaciones': 'Certificaciones', 'eventos': 'Eventos'}
-ROUTES = {key: 'index.html' if key == 'index' else f'src/paginas/{key}.html' for key in NAV}
+NAV = {'index': 'Inicio', 'projects': 'Proyectos', 'certifications': 'Certificaciones', 'events': 'Eventos'}
+ROUTES = {key: 'index.html' if key == 'index' else f'src/pages/{key}.html' for key in NAV}
 ICONS = {
     'arrow': 'M4 12h16m-7-7 7 7-7 7',
     'external': 'M5 19 19 5M6 5h13v13',
@@ -26,22 +26,22 @@ def icon(key):
 
 
 def load(key):
-    data = json.loads((SRC / 'datos' / f'{key}.json').read_text(encoding='utf8'))
+    data = json.loads((SRC / 'data' / f'{key}.json').read_text(encoding='utf8'))
     fields = {
-        'proyectos': ('id nombre resumen sector responsabilidad detalle', 'tamano ambito clasificacion tecnologias'),
-        'certificaciones': ('nombre entidad imagen', 'fecha estado caducidad url'),
-        'eventos': ('nombre sesion', 'fecha lugar papel con url'),
+        'projects': ('id name summary sector responsibility details', 'size scope classification technologies'),
+        'certifications': ('name issuer image', 'date status expirationDate url'),
+        'events': ('name session', 'date location role with url'),
     }
     if key in fields:
         required, optional = fields[key]
         if not isinstance(data, list):
             raise ValueError(f'{key}: se esperaba una lista')
         for n, item in enumerate(data, 1):
-            unknown = set(item) - set(required.split() + optional.split() + ['ejemplo'])
+            unknown = set(item) - set(required.split() + optional.split() + ['isExample'])
             if unknown or not all(item.get(k) for k in required.split()):
                 raise ValueError(f'{key} #{n}: revisa los campos obligatorios y desconocidos {unknown}')
-            if not isinstance(item.get('tecnologias', []), list):
-                raise ValueError(f'{key} #{n}: tecnologias debe ser una lista')
+            if not isinstance(item.get('technologies', []), list):
+                raise ValueError(f'{key} #{n}: technologies must be a list')
     return data
 
 
@@ -56,14 +56,14 @@ def social(profile, labels=False, prefix='src/'):
     images = {'LinkedIn': 'linkedin', 'GitHub': 'github-light'}
     return ''.join(f'<a href="{link(url)}" aria-label="{esc(name)}">'
                    f'<img src="{prefix}images/icons/{images[name]}.svg" width="22" height="22" alt="">'
-                   f'{esc(name) if labels else ""}</a>' for name, url in profile['redes'].items())
+                   f'{esc(name) if labels else ""}</a>' for name, url in profile['socialLinks'].items())
 
 
 def page(section, title, description, body, profile, base, filename):
     folder = posixpath.dirname(filename)
     prefix = posixpath.relpath('src', folder) + '/'
     home_url = posixpath.relpath(ROUTES['index'], folder)
-    name = esc(profile['nombre'] + ' ' + profile['apellidos'])
+    name = esc(profile['firstName'] + ' ' + profile['lastName'])
     title = f'{name} · {title}' if section == 'index' else f'{title} · {name}'
     nav = ''
     for key, label in NAV.items():
@@ -91,7 +91,7 @@ def page(section, title, description, body, profile, base, filename):
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header><div class="wrap bar">
-    <a class="logo" href="{home_url}" aria-label="{name}, inicio">{name[0]}{esc(profile['apellidos'][0])}<span>.</span></a>
+    <a class="logo" href="{home_url}" aria-label="{name}, inicio">{name[0]}{esc(profile['lastName'][0])}<span>.</span></a>
     <nav aria-label="Principal">{nav}</nav>
     <a class="button outline" href="#contacto">Contacto {icon('external')}</a>
   </div></header>
@@ -105,25 +105,25 @@ def page(section, title, description, body, profile, base, filename):
 
 
 def home(p):
-    roles = ''.join(f'<b>{esc(item["rol"])}</b>' for item in p['especialidades'])
-    skills = ''.join(f'''<article class="card"><div class="row"><i>{icon(item['icono'])}</i>
-      <small>0{n}</small></div><h3>{esc(item['titulo'])}</h3><p>{esc(item['descripcion'])}</p></article>'''
-                     for n, item in enumerate(p['especialidades'], 1))
-    jobs = ''.join(f'''<article class="job"><strong>{esc(j['periodo'])}</strong><div>
-      <h3>{esc(j['cargo'])} · {esc(j['organizacion'])}</h3><p>{esc(j['descripcion'])}</p></div></article>'''
-                   for j in p['trayectoria'])
+    roles = ''.join(f'<b>{esc(item["role"])}</b>' for item in p['specialties'])
+    skills = ''.join(f'''<article class="card"><div class="row"><i>{icon(item['icon'])}</i>
+      <small>0{n}</small></div><h3>{esc(item['title'])}</h3><p>{esc(item['description'])}</p></article>'''
+                     for n, item in enumerate(p['specialties'], 1))
+    jobs = ''.join(f'''<article class="job"><strong>{esc(j['period'])}</strong><div>
+      <h3>{esc(j['position'])} · {esc(j['organization'])}</h3><p>{esc(j['description'])}</p></div></article>'''
+                   for j in p['experience'])
     return f'''
     <section class="hero">
       <div>
         <p class="intro">Hola, soy</p>
-        <h1>{esc(p['nombre'])}<br>{esc(p['apellidos'])}<span>.</span></h1>
+        <h1>{esc(p['firstName'])}<br>{esc(p['lastName'])}<span>.</span></h1>
         <p class="roles">{roles}</p>
-        <p class="lead">{esc(p['presentacion'])}</p>
-        <div class="actions"><a class="button" href="{ROUTES['proyectos']}">Ver proyectos {icon('arrow')}</a>
+        <p class="lead">{esc(p['introduction'])}</p>
+        <div class="actions"><a class="button" href="{ROUTES['projects']}">Ver proyectos {icon('arrow')}</a>
           <div class="social">{social(p)}</div></div>
       </div>
       <div class="portrait">
-        <img src="src/images/photo.jpg" alt="Retrato de {esc(p['nombre'])} {esc(p['apellidos'])}">
+        <img src="src/images/photo.jpg" alt="Retrato de {esc(p['firstName'])} {esc(p['lastName'])}">
         <svg aria-hidden="true" viewBox="0 0 400 400">
           <g transform="rotate(-24 200 200)">
             <path d="M-10 186A255 77 0 1 0 400 186" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -134,14 +134,14 @@ def home(p):
       </div>
     </section>
     <section class="block"><h2>Especialidades<span>.</span></h2><div class="grid">{skills}</div></section>
-    <section class="block"><h2>Trayectoria profesional<span>.</span></h2><p>{esc(p['bio'])}</p>{jobs}</section>
+    <section class="block"><h2>Trayectoria profesional<span>.</span></h2><p>{esc(p['biography'])}</p>{jobs}</section>
     '''
 
 
 def example(item):
-    if type(item['ejemplo']) is not bool:
-        raise ValueError('ejemplo debe ser true o false')
-    return '<strong class="example">Ejemplo ficticio</strong>' if item['ejemplo'] else ''
+    if type(item['isExample']) is not bool:
+        raise ValueError('isExample must be true or false')
+    return '<strong class="example">Ejemplo ficticio</strong>' if item['isExample'] else ''
 
 
 def card(item, content, url='', attributes=''):
@@ -151,27 +151,27 @@ def card(item, content, url='', attributes=''):
 
 
 def project(item, url='', detail=False):
-    tags = ''.join(f'<li>{esc(item[k])}</li>' for k in ('sector', 'tamano', 'ambito', 'clasificacion') if item.get(k))
-    tech = ' · '.join(map(esc, item.get('tecnologias', [])))
-    title = esc(item['nombre'])
-    summary = f'''<ul>{tags}</ul><p>{esc(item['resumen'])}</p>
-      <p><b>Responsabilidad:</b> {esc(item['responsabilidad'])}</p><p>{tech}</p>'''
+    tags = ''.join(f'<li>{esc(item[k])}</li>' for k in ('sector', 'size', 'scope', 'classification') if item.get(k))
+    tech = ' · '.join(map(esc, item.get('technologies', [])))
+    title = esc(item['name'])
+    summary = f'''<ul>{tags}</ul><p>{esc(item['summary'])}</p>
+      <p><b>Responsabilidad:</b> {esc(item['responsibility'])}</p><p>{tech}</p>'''
     if detail:
-        return f'''<article class="detail"><a href="../proyectos.html">← Volver a proyectos</a>
-          {example(item)}<h1>{title}<span>.</span></h1>{summary}<h2>El proyecto</h2><p>{esc(item['detalle'])}</p></article>'''
+        return f'''<article class="detail"><a href="../projects.html">← Volver a proyectos</a>
+          {example(item)}<h1>{title}<span>.</span></h1>{summary}<h2>El proyecto</h2><p>{esc(item['details'])}</p></article>'''
     action = f'<b class="action">Ver proyecto {icon("arrow")}</b>' if url else ''
     return card(item, f'<h2>{title}</h2>{summary}{action}', url, f' data-sector="{esc(item["sector"])}"')
 
 
 def credential_or_event(item, cert):
     url = item.get('url')
-    heading = f'<h2>{esc(item["nombre"])}</h2>'
+    heading = f'<h2>{esc(item["name"])}</h2>'
     if cert:
-        image = item['imagen']
-        if not re.fullmatch(r'[\w-]+\.(png|svg|jpe?g|webp)', image) or not (SRC / 'images/certificaciones' / image).is_file():
+        image = item['image']
+        if not re.fullmatch(r'[\w-]+\.(png|svg|jpe?g|webp)', image) or not (SRC / 'images/certifications' / image).is_file():
             raise ValueError(f'Insignia no válida o ausente: {image}')
-        visual = f'<img class="badge" src="../images/certificaciones/{image}" width="148" height="148" alt="">'
-        keys = ('entidad', 'fecha', 'estado', 'caducidad')
+        visual = f'<img class="badge" src="../images/certifications/{image}" width="148" height="148" alt="">'
+        keys = ('issuer', 'date', 'status', 'expirationDate')
         text = ''
         if not url or url == '[URL_DE_ACREDITACIÓN]':
             url = None
@@ -179,8 +179,8 @@ def credential_or_event(item, cert):
         label = 'Ver acreditación'
     else:
         visual = f'<i>{icon("mic")}</i>'
-        keys = ('fecha', 'lugar', 'papel', 'con')
-        text = f'<p>{esc(item["sesion"])}</p>'
+        keys = ('date', 'location', 'role', 'with')
+        text = f'<p>{esc(item["session"])}</p>'
         label = 'Ver evento'
     meta = ' · '.join(esc(item[k]) for k in keys if item.get(k))
     action = f'<b class="action">{label} {icon("external")}</b>' if url else ''
@@ -189,19 +189,19 @@ def credential_or_event(item, cert):
 
 
 def render(details=None):
-    config, p = load('config'), load('perfil')
+    config, p = load('config'), load('profile')
     if details is None:
-        details = config['detalleProyectos']
+        details = config['projectDetails']
     if type(details) is not bool:
-        raise ValueError('detalleProyectos debe ser true o false')
+        raise ValueError('projectDetails must be true or false')
     pages = {}
 
     def add(key, title, description, body, filename=None):
         filename = filename or ROUTES[key]
-        pages[filename] = page(key, title, description, body, p, link(config['url']), filename)
+        pages[filename] = page(key, title, description, body, p, link(config['siteUrl']), filename)
 
-    add('index', esc(p['especialidades'][0]['rol']), esc(p['presentacion']), home(p))
-    projects = load('proyectos')
+    add('index', esc(p['specialties'][0]['role']), esc(p['introduction']), home(p))
+    projects = load('projects')
     ids = set()
     cards = ''
     for item in projects:
@@ -209,23 +209,23 @@ def render(details=None):
         if slug in ids or not re.fullmatch('[a-z0-9]+(-[a-z0-9]+)*', slug):
             raise ValueError(f'Identificador inválido o repetido: {slug}')
         ids.add(slug)
-        filename = f'src/paginas/proyectos/{slug}.html'
+        filename = f'src/pages/projects/{slug}.html'
         if details:
-            prefix = 'Ejemplo ficticio: ' if item['ejemplo'] else ''
-            add('proyectos', prefix + esc(item['nombre']), prefix + esc(item['resumen']), project(item, detail=True), filename)
-        cards += project(item, f'proyectos/{slug}.html' if details else '')
+            prefix = 'Ejemplo ficticio: ' if item['isExample'] else ''
+            add('projects', prefix + esc(item['name']), prefix + esc(item['summary']), project(item, detail=True), filename)
+        cards += project(item, f'projects/{slug}.html' if details else '')
     sectors = sorted({i['sector'] for i in projects})
     options = ''.join(f'<option>{esc(s)}</option>' for s in sectors)
     filters = f'''<label hidden>Sector <select><option value="">Todos los sectores</option>{options}</select></label>
-       <output aria-live="polite"></output><script defer src="../filtros.js"></script>''' if sectors else ''
+       <output aria-live="polite"></output><script defer src="../filters.js"></script>''' if sectors else ''
     sections = [
-        ('proyectos', 'Proyectos exitosos', 'Arquitectura cloud, DevOps e ingeniería de plataformas.', filters, cards),
-        ('certificaciones', 'Certificaciones', 'Credenciales profesionales y enlaces de acreditación.', '', None),
-        ('eventos', 'Eventos', 'Charlas y talleres como ponente.', '', None),
+        ('projects', 'Proyectos exitosos', 'Arquitectura cloud, DevOps e ingeniería de plataformas.', filters, cards),
+        ('certifications', 'Certificaciones', 'Credenciales profesionales y enlaces de acreditación.', '', None),
+        ('events', 'Eventos', 'Charlas y talleres como ponente.', '', None),
     ]
     for key, title, desc, controls, listing in sections:
         if listing is None:
-            listing = ''.join(credential_or_event(i, key == 'certificaciones') for i in load(key))
+            listing = ''.join(credential_or_event(i, key == 'certifications') for i in load(key))
         add(key, title, desc, f'''<section class="listing"><h1>{title}<span>.</span></h1>{controls}
         <div class="grid">{listing or '<p>Sin entradas publicadas.</p>'}</div></section>''')
     return pages
@@ -233,7 +233,7 @@ def render(details=None):
 
 def build(root=ROOT, details=None):
     pages = render(details)
-    for path in root.glob('src/paginas/proyectos/*.html'):
+    for path in root.glob('src/pages/projects/*.html'):
         relative = path.relative_to(root).as_posix()
         if MARK not in path.read_text(encoding='utf8').splitlines()[:2]:
             if relative in pages:
