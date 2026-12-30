@@ -1,1 +1,45 @@
 # gareda.github.io
+
+Porfolio estático en español. GitHub Pages sirve `index.html` desde la raíz. El resto de la web está en `src/`: listados en `src/paginas/`, fichas individuales en `src/paginas/proyectos/`, estilos en `src/css/`, fuentes en `src/fonts/` e imágenes en `src/images/`. Solo el filtro por sector usa JavaScript (`src/filtros.js`); sin él se muestran todos los proyectos. No hay animaciones ni bibliotecas de terceros en ejecución.
+
+## Desarrollar y comprobar
+
+Desde la raíz, con Python 3.10 o posterior (en Alpine, paquete `python3`), sin instalar módulos:
+
+```sh
+python3 build.py
+python3 -m unittest -v
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Abrir http://127.0.0.1:8000/ y detener el servidor con Ctrl+C. También se puede abrir `index.html` con Live Server. Al editar JSON o plantillas, volver a ejecutar el build y recargar. Las pruebas comparan el HTML con las fuentes, comprueban navegación, recursos internos, ejemplos, acreditaciones y ambas modalidades de detalle en un directorio temporal. No comprueban la vigencia de los títulos ni la disponibilidad de páginas externas.
+
+## Editar datos
+
+Editar `src/datos/*.json` en UTF-8, sin HTML ni comentarios. El orden de las listas es el de presentación. Duplicar una entrada del mismo tipo, separar con coma, editar, generar y comprobar. Incluir el HTML regenerado en el mismo cambio. Nunca guardar secretos, ni siquiera en campos ocultos: todo el repositorio puede ser público.
+
+- **Perfil** (`perfil.json`): editar presentación, bio, especialidades (`icono`: `cloud`, `devops` o `layers`), LinkedIn y GitHub. Contacto remite a esos perfiles. En `trayectoria` sustituir `[PERIODO]` y `[ORGANIZACIÓN]` y añadir una entrada por etapa con `periodo`, `organizacion`, `cargo` y `descripcion`. Para cambiar la foto, sustituir `src/images/photo.jpg` por un JPEG cuadrado.
+- **Proyecto** (`proyectos.json`): indicar `ejemplo`, `id` único y estable en minúsculas ASCII con números y guiones, `nombre`, `resumen`, `sector`, `responsabilidad` y `detalle`. Opcionales: `tamano`, `ambito`, `clasificacion` y `tecnologias` (lista de textos). Reutilizar la misma grafía de sector para agrupar filtros. El detalle debe explicar problema, intervención y resultado verificable. Omitir clientes y métricas sin permiso.
+- **Certificación** (`certificaciones.json`): indicar `ejemplo`, `nombre`, `entidad` e `imagen`; opcionales `fecha`, `estado`, `caducidad`, `url`. Guardar la insignia en `src/images/certificaciones/` y escribir solo el nombre en `imagen`, por ejemplo `azure-administrator.png` (PNG, JPEG, WebP o SVG; extensión en minúsculas, sin espacios). El generador comprueba que exista. Las cuatro insignias reales proceden de Credly; reservar `ejemplo.svg` para ficción. Usar una URL pública HTTPS de acreditación o `[URL_DE_ACREDITACIÓN]`. Si se omite, se muestra el marcador sin enlace. Comprobar en el emisor antes de afirmar vigencia.
+- **Evento** (`eventos.json`): indicar `ejemplo`, `nombre` y `sesion`. Añadir cuando proceda `lugar`, `fecha`, `papel`, `con` (p. ej. «Con [NOMBRE]», con consentimiento) y `url` HTTPS. Omitir `url` si falta.
+
+`ejemplo` es booleano y obligatorio en las tres listas. Mantener `true` para ficción; usar `false` únicamente para información real confirmada. Antes de publicar, buscar marcadores con `git grep -nE '\[[A-Z_Ó]+\]|"ejemplo": true' -- src/datos` una vez añadidos los archivos a Git. Retirar ejemplos si ya no se necesitan.
+
+**Configuración** en `src/datos/config.json`: `url` es la base pública HTTPS sin barra final para las vistas previas. Con `detalleProyectos: true` cada tarjeta enlaza a `src/paginas/proyectos/<id>.html`. Con `false`, regenerar para crear artículos sin enlace ni llamada a la acción y eliminar los detalles generados obsoletos. Revisar y versionar también las bajas. Esto no oculta el JSON. Los cuatro HTML principales y las páginas con la marca del generador están reservados a `build.py`.
+
+## Ciclo de cambios (SDLC)
+
+1. **Planificar** en una rama corta: objetivo, páginas afectadas, datos autorizados, resultado esperado y posibles cambios de URL.
+2. **Implementar**. Separar cambios editoriales de cambios de plantilla. Mantener los nombres de las cuatro rutas y los identificadores publicados. Para cambiar campos o configuración, actualizar en el mismo cambio lector, datos, pruebas y documentación. Conservar el valor del interruptor salvo decisión explícita.
+3. **Revisar** en una solicitud de cambios. Inspeccionar `git status --short` y `git diff --cached`; comprobar que no se pierden perfiles, acreditaciones, etiquetas de ficción ni páginas ajenas. Pedir revisión explícita de cambios de diseño, configuración o datos personales. Se recomienda proteger `main` contra envíos directos.
+4. **Probar**. Ejecutar build, pruebas y `git diff --cached --check`. Comparar capturas antes/después a 360, 768 y 1366 px; revisar zoom al 200 %, foco visible, Tab/Enter, salto al contenido, filtro y vuelta, tarjetas sin enlace, textos alternativos y contraste (4,5:1 para texto normal). Abrir los destinos externos en navegador. Bloquear la publicación ante regresiones o dudas de privacidad.
+5. **Publicar**. En GitHub, comprobar *Settings → Pages → Deploy from a branch → main → / (root)*. Integrar la rama revisada con fuentes y HTML generado. GitHub Pages sirve los archivos ya construidos. Revisar el despliegue en Actions y abrir las cuatro rutas y un detalle si procede en https://gareda.github.io/. Si falla, revertir el cambio completo con `git revert` mediante otra solicitud y volver a verificar.
+6. **Mantener**. Cada trimestre revisar acreditaciones, enlaces, datos pendientes y ejemplos. Al retirar una URL pública revisar referencias entrantes. Añadir una prueba por cada regresión corregida.
+
+## Skills por prioridad
+
+OpenCode descubre los `SKILL.md` de `.opencode/skills/`. Se pueden solicitar por nombre en el chat:
+
+1. **`editar-porfolio`**: «Usa editar-porfolio para añadir este evento con los datos adjuntos». Protege el esquema y distingue ficción, datos pendientes y datos reales.
+2. **`revisar-porfolio`**: «Usa revisar-porfolio antes de integrar la rama». Agrupa pruebas, accesibilidad, revisión visual y preparación de publicación. No publica por sí sola.
+3. **Publicación en GitHub Pages**: seguir el paso 5 con autorización. Por ahora es una comprobación manual; no necesita otra skill ni credenciales adicionales en el proyecto.
