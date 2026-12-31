@@ -5,10 +5,34 @@
   "biography": "Vivo y respiro tecnología. Disfruto aprendiendo y experimentando con las últimas innovaciones. Si son un reto, es lo mío.",
   "experience": [
     {
-      "period": "[PERIODO]",
-      "organization": "[ORGANIZACIÓN]",
+      "period": "01/2023 - Actualmente",
+      "organization": "Plain Concepts",
       "position": "Cloud Architect",
-      "description": "Trabajo en la arquitectura de infraestructura para entornos empresariales en la nube pública de Azure. Mantengo un diálogo continuo con los clientes y coordino pequeños equipos con metodologías ágiles."
+      "description": "Diseño e implementación de landing zones en AWS."
+    },
+    {
+      "period": "01/2020 - Actualmente",
+      "organization": "Plain Concepts",
+      "position": "Cloud Engineer",
+      "description": "Gobierno y diseño de arquitecturas en Azure\nInfraestructura mediante código con Terraform y Bicep/ARM Templates\nImplementación de CI/CD con Azure Pipelines y GitHub Actions\nFlujo de trabajo con metodología Agile"
+    },
+    {
+      "period": "09/2018 - 01/2020",
+      "organization": "Avanade",
+      "position": "Analyst IT Infra Engineering",
+      "description": "Diseño, implementación y mantenimiento de la infraestructura en Azure\nDiseño e implementación de plantillas ARM\nDiseño de scripts de PowerShell\nAdministrador de Windows Server\nAdministrador de BBDD de tipo IaaS y PaaS\nElaboración de documentación de procedimientos, manuales e inventarios"
+    },
+    {
+      "period": "2017 - 2017",
+      "organization": "Dacartec",
+      "position": "Administrador de sistemas",
+      "description": "Administrar Active Directory\nAdministrar sistemas Windows Server\nAdministrar sistemas ESXi y vCenter\nMantenimiento de sistemas Windows 10"
+    },
+    {
+      "period": "2014 - 2014",
+      "organization": "Desarrollo de Medios y Sistemas - DMSTI",
+      "position": "Desarrollador web",
+      "description": "Participación en el proyecto de construcción de la pagina web de www.ilitiasolution.com"
     }
   ],
   "specialties": [

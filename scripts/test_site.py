@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 
-from scripts.build import ROOT, MARK, build, load, render
+from scripts.build import ROOT, MARK, build, home, load, render
 
 
 class Document(HTMLParser):
@@ -27,6 +27,23 @@ class Portfolio(unittest.TestCase):
             for item in load(key):
                 self.assertIn('isExample', item)
                 self.assertNotIn('ejemplo', item)
+
+    def test_experience_description_line_breaks(self):
+        profile = {
+            'firstName': 'Nombre',
+            'lastName': 'Apellido',
+            'introduction': '',
+            'biography': '',
+            'specialties': [],
+            'experience': [{
+                'period': 'Periodo',
+                'position': 'Puesto',
+                'organization': 'Organización',
+                'description': 'Primera línea\r\nSegunda línea <segura>',
+            }],
+            'socialLinks': {},
+        }
+        self.assertIn('<p>Primera línea<br>Segunda línea &lt;segura&gt;</p>', home(profile))
 
     def test_generated_files(self):
         expected = render()

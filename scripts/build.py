@@ -109,7 +109,8 @@ def home(p):
     roles = ''.join(f'<b>{esc(item["role"])}</b>' for item in p['specialties'])
     jobs = []
     for job in p['experience']:
-        description = f'<p>{esc(job["description"])}</p>' if job['description'] else ''
+        text = esc(job['description']).replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')
+        description = f'<p>{text}</p>' if text else ''
         jobs.append(f'''<article class="job"><strong>{esc(job['period'])}</strong><div>
       <h3>{esc(job['position'])} · {esc(job['organization'])}</h3>{description}</div></article>''')
     return f'''
