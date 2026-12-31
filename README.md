@@ -29,50 +29,11 @@ Editar `src/data/*.json` en UTF-8, sin HTML ni comentarios. El orden de las list
 
 El cambio de nombres de carpetas y fichas modifica las URL públicas de listados y detalles. Actualizar cualquier enlace externo que apunte a las rutas anteriores; no se generan redirecciones.
 
-### Sincronizar la trayectoria desde LinkedIn
-
-El flujo `.github/workflows/linkedin-experience.yml` procesa y actualiza **solo la rama `v2`**; nunca envía cambios de perfil a `main`. Consulta la API oficial cada día a las **06:23 UTC** y usa los scripts Python de `scripts/`. Para no afectar el sitio de producción, deja GitHub Pages publicando desde `main` / `/(root)` y no cambies su fuente a `v2`. LinkedIn prepara los datos en segundo plano, así que los cambios pueden tardar en aparecer. La sincronización reemplaza `experience` con cargos, empresas y fechas de LinkedIn, en el orden de la API; conserva descripciones editoriales si coinciden empresa, cargo y fecha inicial, y omite descripción y ubicación de LinkedIn. Un error o una respuesta sin puestos detiene la ejecución sin guardar una trayectoria vacía.
-
-La configuración inicial requiere acceso a la portabilidad de LinkedIn para miembros del **Espacio Económico Europeo y Suiza**, una autorización de LinkedIn y un token de GitHub para publicar los cambios.
-
-#### A. Crear la aplicación y autorizar LinkedIn
-
-1. Inicia sesión en LinkedIn y abre [LinkedIn Developers → Create app](https://www.linkedin.com/developers/apps/new). Crea una aplicación nueva; por ejemplo, `Porfolio Daniel`.
-2. En **LinkedIn Page**, pega la URL exacta de la página predeterminada de portabilidad:
-
-   ```text
-   https://www.linkedin.com/company/member-data-portability-member-default-company
-   ```
-
-   Selecciona la sugerencia **Member Data Portability (Member-Only Default Company Page)**. Ese es el nombre que puede mostrar LinkedIn; la documentación oficial usa el nombre **Member Data Portability (Member) Default Company**. No crees una página de empresa propia. Si no aparece la sugerencia, comprueba que pegaste la URL en el campo **LinkedIn Page** del formulario **Create app**, no en la búsqueda general de LinkedIn. La página también se puede abrir directamente con la URL anterior.
-3. Completa los demás campos obligatorios, carga el logotipo, acepta las condiciones y crea la aplicación. La página asociada se establece al crear la aplicación. Si ya creaste una aplicación vinculada a otra página, crea otra nueva con la página predeterminada.
-4. En la aplicación, abre **Products**. Solicita **Member Data Portability API (Member)** y acepta sus condiciones. Comprueba que aparezca entre los productos añadidos.
-5. Abre [OAuth Token Tools](https://www.linkedin.com/developers/tools/oauth), elige **Create token**, selecciona esa aplicación y el permiso `r_dma_portability_self_serve`. Pulsa **Request access token**, inicia sesión si hace falta y acepta el consentimiento (**Allow**). Copia el token generado; no lo compartas ni lo añadas al repositorio. Instrucciones oficiales: [Member Data Portability (Member)](https://learn.microsoft.com/en-us/linkedin/dma/member-data-portability/member-data-portability-member).
-
-#### B. Guardar los secretos de GitHub
-
-En el repositorio, abre **Settings → Secrets and variables → Actions → New repository secret** y crea:
-
-- `LINKEDIN_ACCESS_TOKEN`: el token que acabas de generar en LinkedIn.
-- `PAGES_SYNC_TOKEN`: un token de GitHub fine-grained para que Actions pueda enviar los HTML y los datos regenerados.
-
-Para crear `PAGES_SYNC_TOKEN`, abre [GitHub → Fine-grained personal access tokens → Generate new token](https://github.com/settings/personal-access-tokens/new), ponle un nombre y una caducidad, limita **Repository access** a **Only select repositories → gareda.github.io**, y concede **Repository permissions → Contents → Read and write**. Genera el token y guárdalo de inmediato como secreto: GitHub no vuelve a mostrar el valor completo.
-
-#### C. Probar, activar y mantener
-
-1. Integra los scripts y las pruebas en `v2`. Para que GitHub Actions ejecute el horario diario, el archivo de workflow también debe existir en la rama predeterminada del repositorio: GitHub solo activa eventos `schedule` definidos allí. Aunque esa definición esté en `main`, cada ejecución hace checkout de `v2` y solo envía commits a `v2`; nunca modifica el perfil en `main`. Mantén GitHub Pages en **Settings → Pages → Deploy from a branch → `main` → `/(root)`** para que producción no sirva la rama de pruebas.
-2. Abre **Actions → Sincronizar trayectoria de LinkedIn → Run workflow** y elige la rama `v2`. `push_v2` viene marcado: el flujo crea un commit con los cambios en `v2` para que puedas descargarlos. Ese push **no actualiza ni sobrescribe `main`**. Después, en tu equipo, trae el commit con `git fetch origin v2` y `git pull --ff-only origin v2` estando en tu rama local `v2`. Si solo quieres probar sin guardar un commit remoto, desmarca `push_v2`; el flujo igual genera y adjunta el artefacto `vista-previa-v2-…`, que dura 3 días y no es un despliegue público. Descomprímelo y revisa el sitio con `python3 -m http.server 8000 --bind 127.0.0.1` desde la carpeta extraída. También puedes revisar localmente los datos sincronizados con `python3 scripts/sync_linkedin.py` y `git diff -- src/data/profile.json`; configura el token solo en tu entorno local y nunca lo guardes en el repositorio.
-3. Tanto las ejecuciones manuales con `push_v2` marcado como las programadas envían commits únicamente a `v2`. Con GitHub Pages publicando desde `main`, estos commits no cambian producción. Para publicar posteriormente, revisa y pasa los cambios de `v2` a `main` por el proceso normal de integración. `PAGES_SYNC_TOKEN` necesita permiso `Contents: Read and write` para que el workflow pueda crear el commit en `v2`.
-4. Los cargos, empresas y periodos sincronizados se hacen públicos en el porfolio. LinkedIn puede tardar en preparar la información; un resultado sin puestos se considera incompleto y no borra el contenido existente.
-5. Los tokens caducan. Si LinkedIn deja de autorizar, genera un token nuevo en OAuth Token Tools y reemplaza el secreto `LINKEDIN_ACCESS_TOKEN`. Si vence o revocas el token de GitHub, crea otro fine-grained y actualiza `PAGES_SYNC_TOKEN`. Para detener las ejecuciones, desactiva el workflow desde **Actions**.
-
-La sincronización automática envía directamente a `v2`; no la habilites si una regla de protección impide estos envíos. No relajes las protecciones de la rama para habilitarla: en ese caso, mantén la prueba manual sin publicar y lleva los cambios por revisión.
-
 ## Ciclo de cambios (SDLC)
 
 1. **Planificar** en una rama corta: objetivo, páginas afectadas, datos autorizados, resultado esperado y posibles cambios de URL.
 2. **Implementar**. Separar cambios editoriales de cambios de plantilla. Mantener los nombres de las cuatro rutas y los identificadores publicados. Para cambiar campos o configuración, actualizar en el mismo cambio lector, datos, pruebas y documentación. Conservar el valor del interruptor salvo decisión explícita.
-3. **Revisar** en una solicitud de cambios. Inspeccionar `git status --short` y `git diff --cached`; comprobar que no se pierden perfiles, acreditaciones, etiquetas de ficción ni páginas ajenas. Pedir revisión explícita de cambios de diseño, configuración o datos personales. Se recomienda proteger `main` contra envíos directos. La sincronización de LinkedIn es opcional: si la protección bloquea sus envíos, usa la prueba manual sin publicar y revisa los cambios por la vía habitual.
+3. **Revisar** en una solicitud de cambios. Inspeccionar `git status --short` y `git diff --cached`; comprobar que no se pierden perfiles, acreditaciones, etiquetas de ficción ni páginas ajenas. Pedir revisión explícita de cambios de diseño, configuración o datos personales. Se recomienda proteger `main` contra envíos directos.
 4. **Probar**. Ejecutar build, pruebas y `git diff --cached --check`. Comparar capturas antes/después a 360, 768 y 1366 px; revisar zoom al 200 %, foco visible, Tab/Enter, salto al contenido, filtro y vuelta, tarjetas sin enlace, textos alternativos y contraste (4,5:1 para texto normal). Abrir los destinos externos en navegador. Bloquear la publicación ante regresiones o dudas de privacidad.
 5. **Publicar**. En GitHub, comprobar *Settings → Pages → Deploy from a branch → main → / (root)*. Integrar la rama revisada con fuentes y HTML generado. GitHub Pages sirve los archivos ya construidos. Revisar el despliegue en Actions y abrir las cuatro rutas y un detalle si procede en https://gareda.github.io/. Si falla, revertir el cambio completo con `git revert` mediante otra solicitud y volver a verificar.
 6. **Mantener**. Cada trimestre revisar acreditaciones, enlaces, datos pendientes y ejemplos. Al retirar una URL pública revisar referencias entrantes. Añadir una prueba por cada regresión corregida.
@@ -83,4 +44,4 @@ OpenCode descubre los `SKILL.md` de `.opencode/skills/`. Se pueden solicitar por
 
 1. **`editar-porfolio`**: «Usa editar-porfolio para añadir este evento con los datos adjuntos». Protege el esquema y distingue ficción, datos pendientes y datos reales.
 2. **`revisar-porfolio`**: «Usa revisar-porfolio antes de integrar la rama». Agrupa pruebas, accesibilidad, revisión visual y preparación de publicación. No publica por sí sola.
-3. **Publicación en GitHub Pages**: seguir el paso 5 con autorización. La sincronización de LinkedIn no cambia la configuración de Pages ni omite la revisión de cambios de código.
+3. **Publicación en GitHub Pages**: seguir el paso 5 con autorización. Por ahora es una comprobación manual; no necesita otra skill ni credenciales adicionales en el proyecto.
