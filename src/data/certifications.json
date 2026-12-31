@@ -15,26 +15,51 @@
   },
   {
     "isExample": false,
+    "name": "Terraform: HashiCorp Implementation Partner (CHIP)",
+    "issuer": "HashiCorp / IBM",
+    "image": "terraform-chip.png",
+    "url": "https://www.credly.com/badges/278eb0a7-3a56-4951-b66b-547e57f3c9d8/linked_in_profile"
+  },
+  {
+    "isExample": false,
     "name": "HashiCorp Certified: Terraform Associate (003)",
-    "issuer": "IBM Professional Certification",
+    "issuer": "HashiCorp / IBM",
     "image": "terraform-associate.png",
-    "status": "Caducada",
     "url": "https://www.credly.com/badges/43179936-d27e-4ff3-a9a7-783c5e35c669/linked_in_profile"
   },
   {
     "isExample": false,
-    "name": "Terraform: HashiCorp Implementation Partner (CHIP)",
-    "issuer": "HashiCorp Professional Services",
-    "image": "terraform-chip.png",
-    "status": "Caducada",
-    "url": "https://www.credly.com/badges/278eb0a7-3a56-4951-b66b-547e57f3c9d8/linked_in_profile"
+    "name": "HashiCorp Certified: Terraform Associate (002)",
+    "issuer": "HashiCorp / IBM",
+    "image": "terraform-associate-002.png",
+    "url": "https://www.credly.com/badges/3c8682a2-bf64-4d7c-9eaa-96fde5d37383"
   },
   {
-    "isExample": true,
-    "name": "Cloud Platform Designer",
-    "issuer": "Academia Nube Norte",
-    "image": "example.svg",
-    "date": "Mayo de 2025",
-    "url": "[URL_DE_ACREDITACIÓN]"
+    "isExample": false,
+    "name": "VMware Certified Professional 6.5 - Data Center Virtualization",
+    "issuer": "VMware / Broadcom",
+    "image": "vmware-vcp-65-dcv.png",
+    "url": "https://www.credly.com/badges/913f5c68-08bd-4f15-a2b1-cdbf8292b889"
+  },
+  {
+    "isExample": false,
+    "name": "VMware vSphere 6.5 Foundations",
+    "issuer": "VMware / Broadcom",
+    "image": "vmware-vsphere-65-foundations.png",
+    "url": "https://www.credly.com/badges/26f8e010-3e2d-4f51-926a-119ec5c1d2b2/public_url"
+  },
+  {
+    "isExample": false,
+    "name": "MCSA: Cloud Platform",
+    "issuer": "Microsoft",
+    "image": "mcsa-cloud-platform-2018.png",
+    "url": "https://www.credly.com/badges/ece304f4-74c7-4632-b9d4-796c9c27bd4a/public_url"
+  },
+  {
+    "isExample": false,
+    "name": "MCSE: Cloud Platform and Infrastructure",
+    "issuer": "Microsoft",
+    "image": "mcse-cloud-platform-infrastructure-2018.png",
+    "url": "https://www.credly.com/badges/ca4da1b7-2dbd-416c-b53c-2039ef76ca7c/public_url"
   }
 ]
