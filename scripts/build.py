@@ -135,7 +135,7 @@ def home(p):
       </div>
       <a class="scroll-cue" href="#trayectoria">Desplázate para continuar {icon('down')}</a>
     </section>
-    <section class="block" id="trayectoria"><h2>Trayectoria profesional</h2><p>{esc(p['biography'])}</p>{''.join(jobs)}</section>
+    <section class="block" id="trayectoria"><h2>Trayectoria profesional</h2>{''.join(jobs)}</section>
     '''
 
 

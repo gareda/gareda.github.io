@@ -2,7 +2,6 @@
   "firstName": "Daniel",
   "lastName": "Garrido Sánchez",
   "introduction": "Diseño infraestructuras en Microsoft Azure y trabajo con equipos y clientes para convertir necesidades de negocio en soluciones en la nube.",
-  "biography": "Vivo y respiro tecnología. Disfruto aprendiendo y experimentando con las últimas innovaciones. Si son un reto, es lo mío.",
   "experience": [
     {
       "period": "01/2023 - Actualmente",
@@ -37,22 +36,13 @@
   ],
   "specialties": [
     {
-      "icon": "cloud",
-      "role": "Cloud Architect",
-      "title": "Arquitectura cloud",
-      "description": "Diseño de infraestructuras empresariales en la nube pública de Microsoft Azure."
+      "role": "Cloud Architect"
     },
     {
-      "icon": "devops",
-      "role": "DevOps Engineer",
-      "title": "DevOps",
-      "description": "Colaboración entre desarrollo y operaciones para mejorar la entrega de software."
+      "role": "DevOps Engineer"
     },
     {
-      "icon": "layers",
-      "role": "Platform Engineer",
-      "title": "Platform Engineering",
-      "description": "Diseño de plataformas que facilitan el trabajo de los equipos de desarrollo."
+      "role": "Platform Engineer"
     }
   ],
   "socialLinks": {

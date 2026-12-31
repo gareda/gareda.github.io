@@ -22,7 +22,7 @@ class Portfolio(unittest.TestCase):
     def test_internal_schema_uses_english_keys(self):
         self.assertEqual(set(load('config')), {'siteUrl', 'projectDetails'})
         profile = load('profile')
-        self.assertTrue({'firstName', 'lastName', 'introduction', 'biography', 'specialties', 'experience', 'socialLinks'} <= profile.keys())
+        self.assertTrue({'firstName', 'lastName', 'introduction', 'specialties', 'experience', 'socialLinks'} <= profile.keys())
         for key in ('projects', 'certifications', 'events'):
             for item in load(key):
                 self.assertIn('isExample', item)
@@ -33,7 +33,6 @@ class Portfolio(unittest.TestCase):
             'firstName': 'Nombre',
             'lastName': 'Apellido',
             'introduction': '',
-            'biography': '',
             'specialties': [],
             'experience': [{
                 'period': 'Periodo',
@@ -44,6 +43,12 @@ class Portfolio(unittest.TestCase):
             'socialLinks': {},
         }
         self.assertIn('<p>Primera línea<br>Segunda línea &lt;segura&gt;</p>', home(profile))
+
+    def test_professional_trajectory_has_no_introductory_description(self):
+        profile = load('profile')
+        page = home(profile)
+        self.assertIn('<section class="block" id="trayectoria"><h2>Trayectoria profesional</h2><article', page)
+        self.assertNotIn('Vivo y respiro tecnología', page)
 
     def test_generated_files(self):
         expected = render()
