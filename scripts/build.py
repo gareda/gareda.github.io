@@ -64,6 +64,7 @@ def page(section, title, description, body, profile, base, filename):
     folder = posixpath.dirname(filename)
     prefix = posixpath.relpath('src', folder) + '/'
     home_url = posixpath.relpath(ROUTES['index'], folder)
+    experience_href = '#experiencia' if filename == ROUTES['index'] else f'{home_url}#experiencia'
     name = esc(profile['firstName'] + ' ' + profile['lastName'])
     title = f'{name} · {title}' if section == 'index' else f'{title} · {name}'
     nav = ''
@@ -71,6 +72,9 @@ def page(section, title, description, body, profile, base, filename):
         current = ' aria-current="page"' if filename == ROUTES[key] else (' aria-current="location"' if section == key else '')
         href = posixpath.relpath(ROUTES[key], folder)
         nav += f'<a href="{href}"{current}>{label}</a>'
+        if key == 'index':
+            nav += f'<a href="{experience_href}">Experiencia</a>'
+    scroll_script = f'  <script defer src="{prefix}scroll.js"></script>\n' if section == 'index' else ''
     return f'''<!doctype html>
 {MARK}
 <html lang="es">
@@ -88,7 +92,7 @@ def page(section, title, description, body, profile, base, filename):
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="{prefix}images/photo.jpg">
   <link rel="stylesheet" href="{prefix}css/main.css">
-</head>
+{scroll_script}  </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <header><div class="wrap bar">
@@ -110,9 +114,10 @@ def home(p):
     jobs = []
     for job in p['experience']:
         text = esc(job['description']).replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')
-        description = f'<p>{text}</p>' if text else ''
-        jobs.append(f'''<article class="job"><strong>{esc(job['period'])}</strong><div>
-      <h3>{esc(job['position'])} · {esc(job['organization'])}</h3>{description}</div></article>''')
+        description = f'<p class="job-description">{text}</p>' if text else ''
+        current = ' data-current="true"' if 'Actualmente' in job['period'] else ''
+        jobs.append(f'''<article class="job"{current}><strong>{esc(job['period'])}</strong><div>
+      <p class="organization">{esc(job['organization'])}</p><h3>{esc(job['position'])}</h3>{description}</div></article>''')
     return f'''
     <section class="hero">
       <div>
@@ -133,9 +138,8 @@ def home(p):
           <path d="M343 40l12-34m6 48 32-24m-20 45 32-4" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
         </svg>
       </div>
-      <a class="scroll-cue" href="#trayectoria">Desplázate para continuar {icon('down')}</a>
     </section>
-    <section class="block" id="trayectoria"><h2>Trayectoria profesional</h2>{''.join(jobs)}</section>
+    <section class="block" id="experiencia"><h2>Experiencia</h2><div class="timeline">{''.join(jobs)}</div></section>
     '''
 
 

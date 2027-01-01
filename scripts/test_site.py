@@ -1,9 +1,10 @@
 import re
+import posixpath
 import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urldefrag, urljoin
 
 from scripts.build import ROOT, MARK, build, home, load, render
 
@@ -42,12 +43,22 @@ class Portfolio(unittest.TestCase):
             }],
             'socialLinks': {},
         }
-        self.assertIn('<p>Primera línea<br>Segunda línea &lt;segura&gt;</p>', home(profile))
+        self.assertIn('<p class="job-description">Primera línea<br>Segunda línea &lt;segura&gt;</p>', home(profile))
+        self.assertIn('<p class="organization">Organización</p><h3>Puesto</h3>', home(profile))
 
     def test_professional_trajectory_has_no_introductory_description(self):
         profile = load('profile')
         page = home(profile)
-        self.assertIn('<section class="block" id="trayectoria"><h2>Trayectoria profesional</h2><article', page)
+        self.assertIn('<section class="block" id="experiencia"><h2>Experiencia</h2><div class="timeline"><article', page)
+        for filename, document in render().items():
+            nav = document.split('<nav aria-label="Principal">', 1)[1].split('</nav>', 1)[0]
+            experience_href = '#experiencia' if filename == 'index.html' else f'{posixpath.relpath("index.html", posixpath.dirname(filename))}#experiencia'
+            experience_link = f'href="{experience_href}">Experiencia</a>'
+            self.assertLess(nav.index('>Inicio</a>'), nav.index(experience_link), filename)
+            self.assertLess(nav.index(experience_link), nav.index('>Proyectos</a>'), filename)
+        self.assertNotIn('Desplázate para continuar', page)
+        self.assertEqual(page.count('class="job"'), len(profile['experience']))
+        self.assertEqual(page.count('data-current="true"'), sum('Actualmente' in job['period'] for job in profile['experience']))
         self.assertNotIn('Vivo y respiro tecnología', page)
 
     def test_generated_files(self):
@@ -73,12 +84,13 @@ class Portfolio(unittest.TestCase):
                     if url is None or url.startswith('https://'):
                         continue
                     self.assertTrue(url and '[' not in url, name)
-                    if url.startswith('#'):
-                        self.assertIn(url[1:], [a.get('id') for _, a in tags])
-                    elif url.endswith('.html'):
-                        self.assertIn(urljoin(name, url), pages)
+                    path, fragment = urldefrag(url)
+                    if not path:
+                        self.assertIn(fragment, [a.get('id') for _, a in tags])
+                    elif path.endswith('.html'):
+                        self.assertIn(urljoin(name, path), pages)
                     else:
-                        self.assertTrue((ROOT / urljoin(name, url)).is_file(), url)
+                        self.assertTrue((ROOT / urljoin(name, path)).is_file(), url)
         css = ROOT / 'src/css/main.css'
         for font in re.findall(r"url\('([^']+)'\)", css.read_text()):
             self.assertTrue((css.parent / font).is_file(), font)
