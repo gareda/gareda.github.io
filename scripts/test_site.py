@@ -103,26 +103,31 @@ class Portfolio(unittest.TestCase):
             manual.write_text('manual')
             for enabled in (True, False):
                 build(root, enabled)
+                home = (root / 'index.html').read_text()
                 listing = (root / 'src/pages/projects.html').read_text()
-                cards = [(t, a) for t, a in Document(listing).tags if 'data-sector' in a]
+                cards = [(t, a) for t, a in Document(home).tags if 'data-sector' in a]
                 self.assertEqual(len(cards), len(load('projects')))
+                self.assertNotIn('data-sector', listing)
+                self.assertIn('../../index.html#proyectos', listing)
                 for (tag, attrs), item in zip(cards, load('projects')):
                     filename = f'projects/{item["id"]}.html'
                     self.assertEqual((root / 'src/pages' / filename).exists(), enabled)
-                    self.assertEqual(attrs.get('href'), filename if enabled else None)
+                    self.assertEqual(attrs.get('href'), f'src/pages/{filename}' if enabled else None)
                     self.assertEqual(tag, 'a' if enabled else 'article')
                 self.assertEqual(manual.read_text(), 'manual')
                 if not enabled:
-                    self.assertNotIn('Ver proyecto', listing)
+                    self.assertNotIn('class="action">Ver proyecto', home)
 
     def test_examples_and_credentials(self):
         pages = render()
-        for key in ('projects', 'events', 'certifications'):
-            text = pages[f'src/pages/{key}.html']
-            self.assertEqual(text.count('Ejemplo ficticio'), sum(i['isExample'] for i in load(key)))
-        certs = Document(pages['src/pages/certifications.html']).tags
+        text = pages['index.html']
+        self.assertEqual(text.count('Ejemplo ficticio'), sum(
+            i['isExample'] for key in ('projects', 'events', 'certifications') for i in load(key)
+        ))
+        cert_section = text.split('<section class="block" id="certificaciones">', 1)[1].split('</section>', 1)[0]
+        certs = Document(cert_section).tags
         images = [a['src'] for t, a in certs if t == 'img' and a.get('class') == 'badge']
-        self.assertEqual(images, ['../images/certifications/' + i['image'] for i in load('certifications')])
+        self.assertEqual(images, ['src/images/certifications/' + i['image'] for i in load('certifications')])
         cards = [a for _, a in certs if a.get('class') == 'card']
         self.assertEqual(len(cards), len(load('certifications')))
         for attrs, cert in zip(cards, load('certifications')):

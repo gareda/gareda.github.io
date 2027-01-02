@@ -1,6 +1,6 @@
 # gareda.github.io
 
-Porfolio estático en español. GitHub Pages sirve `index.html` desde la raíz. El resto de la web está en `src/`: datos en `src/data/`, páginas en `src/pages/`, fichas individuales en `src/pages/projects/`, estilos en `src/css/`, fuentes en `src/fonts/` e imágenes en `src/images/`. Solo el filtro por sector usa JavaScript (`src/filters.js`); sin él se muestran todos los proyectos. No hay animaciones ni bibliotecas de terceros en ejecución.
+Porfolio estático en español. GitHub Pages sirve `index.html` desde la raíz. El resto de la web está en `src/`: datos en `src/data/`, páginas en `src/pages/`, fichas individuales en `src/pages/projects/`, estilos en `src/css/`, fuentes en `src/fonts/` e imágenes en `src/images/`. El filtro por sector (`src/filters.js`) y el desplazamiento suave por anclas (`src/scroll.js`) usan JavaScript; sin él se muestran todas las entradas y los enlaces internos siguen funcionando de forma nativa.
 
 ## Desarrollar y comprobar
 
@@ -25,7 +25,7 @@ Editar `src/data/*.json` en UTF-8, sin HTML ni comentarios. El orden de las list
 
 `isExample` es booleano y obligatorio en las tres listas. Mantener `true` para ficción; usar `false` únicamente para información real confirmada. Antes de publicar, buscar marcadores con `git grep -nE '\[[A-Z_Ó]+\]|"isExample": true' -- src/data` una vez añadidos los archivos a Git. Retirar ejemplos si ya no se necesitan.
 
-**Configuración** en `src/data/config.json`: `siteUrl` es la base pública HTTPS sin barra final para las vistas previas. Con `projectDetails: true` cada tarjeta enlaza a `src/pages/projects/<id>.html`. Con `false`, regenerar para crear artículos sin enlace ni llamada a la acción y eliminar los detalles generados obsoletos. Revisar y versionar también las bajas. Esto no oculta el JSON. Las rutas públicas de listados son `src/pages/projects.html`, `src/pages/certifications.html` y `src/pages/events.html`; el inicio sigue en `index.html`. Los HTML con la marca del generador están reservados a `scripts/build.py`. Los scripts y las pruebas Python están en `scripts/`.
+**Configuración** en `src/data/config.json`: `siteUrl` es la base pública HTTPS sin barra final para las vistas previas. Con `projectDetails: true` cada tarjeta de proyectos del inicio enlaza a `src/pages/projects/<id>.html`. Con `false`, regenerar para crear artículos sin enlace ni llamada a la acción y eliminar los detalles generados obsoletos. Revisar y versionar también las bajas. Esto no oculta el JSON. Proyectos, certificaciones y eventos se muestran en secciones de `index.html`; `src/pages/projects.html`, `src/pages/certifications.html` y `src/pages/events.html` se conservan como accesos de compatibilidad. Los HTML con la marca del generador están reservados a `scripts/build.py`. Los scripts y las pruebas Python están en `scripts/`.
 
 El cambio de nombres de carpetas y fichas modifica las URL públicas de listados y detalles. Actualizar cualquier enlace externo que apunte a las rutas anteriores; no se generan redirecciones.
 

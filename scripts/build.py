@@ -65,12 +65,17 @@ def page(section, title, description, body, profile, base, filename):
     prefix = posixpath.relpath('src', folder) + '/'
     home_url = posixpath.relpath(ROUTES['index'], folder)
     experience_href = '#experiencia' if filename == ROUTES['index'] else f'{home_url}#experiencia'
+    section_hrefs = {
+        'projects': '#proyectos' if filename == ROUTES['index'] else f'{home_url}#proyectos',
+        'certifications': '#certificaciones' if filename == ROUTES['index'] else f'{home_url}#certificaciones',
+        'events': '#eventos' if filename == ROUTES['index'] else f'{home_url}#eventos',
+    }
     name = esc(profile['firstName'] + ' ' + profile['lastName'])
     title = f'{name} · {title}' if section == 'index' else f'{title} · {name}'
     nav = ''
     for key, label in NAV.items():
         current = ' aria-current="page"' if filename == ROUTES[key] else (' aria-current="location"' if section == key else '')
-        href = posixpath.relpath(ROUTES[key], folder)
+        href = section_hrefs.get(key, posixpath.relpath(ROUTES[key], folder))
         nav += f'<a href="{href}"{current}>{label}</a>'
         if key == 'index':
             nav += f'<a href="{experience_href}">Experiencia</a>'
@@ -109,7 +114,13 @@ def page(section, title, description, body, profile, base, filename):
 '''
 
 
-def home(p):
+def home(p, projects=None, certifications=None, events=None, details=True):
+    if projects is None:
+        projects = load('projects')
+    if certifications is None:
+        certifications = load('certifications')
+    if events is None:
+        events = load('events')
     roles = ''.join(f'<b>{esc(item["role"])}</b>' for item in p['specialties'])
     jobs = []
     for job in p['experience']:
@@ -118,6 +129,16 @@ def home(p):
         current = ' data-current="true"' if 'Actualmente' in job['period'] else ''
         jobs.append(f'''<article class="job"{current}><strong>{esc(job['period'])}</strong><div>
       <p class="organization">{esc(job['organization'])}</p><h3>{esc(job['position'])}</h3>{description}</div></article>''')
+    project_cards = ''.join(
+        project(item, f'src/pages/projects/{item["id"]}.html' if details else '')
+        for item in projects
+    )
+    sectors = sorted({item['sector'] for item in projects})
+    options = ''.join(f'<option>{esc(sector)}</option>' for sector in sectors)
+    project_filters = f'''<label hidden>Sector <select><option value="">Todos los sectores</option>{options}</select></label>
+      <output aria-live="polite"></output><script defer src="src/filters.js"></script>''' if sectors else ''
+    certification_cards = ''.join(credential_or_event(item, True, 'src/') for item in certifications)
+    event_cards = ''.join(credential_or_event(item, False, 'src/') for item in events)
     return f'''
     <section class="hero">
       <div>
@@ -125,7 +146,7 @@ def home(p):
         <h1>{esc(p['firstName'])}<br>{esc(p['lastName'])}</h1>
         <p class="roles">{roles}</p>
         <p class="lead">{esc(p['introduction'])}</p>
-        <div class="actions"><a class="button" href="{ROUTES['projects']}">Ver proyectos {icon('arrow')}</a>
+        <div class="actions"><a class="button" href="#proyectos">Ver proyectos {icon('arrow')}</a>
           <div class="social">{social(p)}</div></div>
       </div>
       <div class="portrait">
@@ -140,6 +161,9 @@ def home(p):
       </div>
     </section>
     <section class="block" id="experiencia"><h2>Experiencia</h2><div class="timeline">{''.join(jobs)}</div></section>
+    <section class="block" id="proyectos"><h2>Proyectos</h2>{project_filters}<div class="grid two-column">{project_cards}</div></section>
+    <section class="block" id="certificaciones"><h2>Certificaciones</h2><div class="grid two-column">{certification_cards}</div></section>
+    <section class="block" id="eventos"><h2>Eventos</h2><div class="grid two-column">{event_cards}</div></section>
     '''
 
 
@@ -162,20 +186,20 @@ def project(item, url='', detail=False):
     summary = f'''<ul>{tags}</ul><p>{esc(item['summary'])}</p>
       <p><b>Responsabilidad:</b> {esc(item['responsibility'])}</p><p>{tech}</p>'''
     if detail:
-        return f'''<article class="detail"><a href="../projects.html">← Volver a proyectos</a>
+        return f'''<article class="detail"><a href="../../../index.html#proyectos">← Volver a proyectos</a>
           {example(item)}<h1>{title}</h1>{summary}<h2>El proyecto</h2><p>{esc(item['details'])}</p></article>'''
     action = f'<b class="action">Ver proyecto {icon("arrow")}</b>' if url else ''
     return card(item, f'<h2>{title}</h2>{summary}{action}', url, f' data-sector="{esc(item["sector"])}"')
 
 
-def credential_or_event(item, cert):
+def credential_or_event(item, cert, prefix='../'):
     url = item.get('url')
     heading = f'<h2>{esc(item["name"])}</h2>'
     if cert:
         image = item['image']
         if not re.fullmatch(r'[\w-]+\.(png|svg|jpe?g|webp)', image) or not (SRC / 'images/certifications' / image).is_file():
             raise ValueError(f'Insignia no válida o ausente: {image}')
-        visual = f'<img class="badge" src="../images/certifications/{image}" width="148" height="148" alt="">'
+        visual = f'<img class="badge" src="{prefix}images/certifications/{image}" width="148" height="148" alt="">'
         keys = ('issuer', 'date', 'status', 'expirationDate')
         text = ''
         if not url or url == '[URL_DE_ACREDITACIÓN]':
@@ -205,10 +229,10 @@ def render(details=None):
         filename = filename or ROUTES[key]
         pages[filename] = page(key, title, description, body, p, link(config['siteUrl']), filename)
 
-    add('index', esc(p['specialties'][0]['role']), esc(p['introduction']), home(p))
     projects = load('projects')
+    certifications, events = load('certifications'), load('events')
+    add('index', esc(p['specialties'][0]['role']), esc(p['introduction']), home(p, projects, certifications, events, details))
     ids = set()
-    cards = ''
     for item in projects:
         slug = item['id']
         if slug in ids or not re.fullmatch('[a-z0-9]+(-[a-z0-9]+)*', slug):
@@ -218,21 +242,14 @@ def render(details=None):
         if details:
             prefix = 'Ejemplo ficticio: ' if item['isExample'] else ''
             add('projects', prefix + esc(item['name']), prefix + esc(item['summary']), project(item, detail=True), filename)
-        cards += project(item, f'projects/{slug}.html' if details else '')
-    sectors = sorted({i['sector'] for i in projects})
-    options = ''.join(f'<option>{esc(s)}</option>' for s in sectors)
-    filters = f'''<label hidden>Sector <select><option value="">Todos los sectores</option>{options}</select></label>
-       <output aria-live="polite"></output><script defer src="../filters.js"></script>''' if sectors else ''
     sections = [
-        ('projects', 'Proyectos exitosos', 'Arquitectura cloud, DevOps e ingeniería de plataformas.', filters, cards),
-        ('certifications', 'Certificaciones', 'Credenciales profesionales y enlaces de acreditación.', '', None),
-        ('events', 'Eventos', 'Charlas y talleres como ponente.', '', None),
+        ('projects', 'Proyectos', 'Los proyectos están ahora en la página principal.', '#proyectos'),
+        ('certifications', 'Certificaciones', 'Las certificaciones están ahora en la página principal.', '#certificaciones'),
+        ('events', 'Eventos', 'Los eventos están ahora en la página principal.', '#eventos'),
     ]
-    for key, title, desc, controls, listing in sections:
-        if listing is None:
-            listing = ''.join(credential_or_event(i, key == 'certifications') for i in load(key))
-        add(key, title, desc, f'''<section class="listing"><h1>{title}</h1>{controls}
-        <div class="grid">{listing or '<p>Sin entradas publicadas.</p>'}</div></section>''')
+    for key, title, desc, fragment in sections:
+        add(key, title, desc, f'''<section class="listing"><h1>{title}</h1><p>{desc}</p>
+        <a class="button" href="../../index.html{fragment}">Ver {title.lower()}</a></section>''')
     return pages
 
 

@@ -1,20 +1,21 @@
-const experienceLink = document.querySelector('a[href="#experiencia"]');
-const experienceSection = document.getElementById('experiencia');
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let animationFrame = 0;
 
-if (experienceLink && experienceSection && !reduceMotion.matches) {
-  let animationFrame = 0;
+const stopScrolling = () => {
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+  animationFrame = 0;
+};
 
-  const stopScrolling = () => {
-    if (animationFrame) cancelAnimationFrame(animationFrame);
-    animationFrame = 0;
-  };
+for (const eventName of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+  window.addEventListener(eventName, stopScrolling, { passive: true });
+}
 
-  for (const eventName of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
-    window.addEventListener(eventName, stopScrolling, { passive: true });
-  }
+document.querySelectorAll(
+  'a[href="#experiencia"], a[href="#proyectos"], a[href="#certificaciones"], a[href="#eventos"]',
+).forEach((link) => {
+  const section = document.querySelector(link.getAttribute('href'));
+  if (!section) return;
 
-  experienceLink.addEventListener('click', (event) => {
+  link.addEventListener('click', (event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
@@ -24,7 +25,7 @@ if (experienceLink && experienceSection && !reduceMotion.matches) {
     const topPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     const destination = Math.max(0, Math.min(
-      experienceSection.getBoundingClientRect().top + start - topPadding,
+      section.getBoundingClientRect().top + start - topPadding,
       maxScroll,
     ));
     const duration = 1600;
@@ -43,10 +44,10 @@ if (experienceLink && experienceSection && !reduceMotion.matches) {
         animationFrame = requestAnimationFrame(animate);
       } else {
         animationFrame = 0;
-        history.pushState(null, '', '#experiencia');
+        history.pushState(null, '', link.getAttribute('href'));
       }
     };
 
     animationFrame = requestAnimationFrame(animate);
   });
-}
+});
