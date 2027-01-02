@@ -52,6 +52,12 @@ class Portfolio(unittest.TestCase):
         self.assertIn('<section class="block" id="experiencia"><h2>Experiencia</h2><div class="timeline"><article', page)
         for filename, document in render().items():
             nav = document.split('<nav aria-label="Principal">', 1)[1].split('</nav>', 1)[0]
+            if filename == 'index.html':
+                self.assertRegex(nav, r'href="#inicio"[^>]*>Inicio</a>')
+                self.assertIn('id="inicio"', document)
+                self.assertIn('href="#inicio" aria-label=', document)
+            else:
+                self.assertIn('>Inicio</a>', nav)
             experience_href = '#experiencia' if filename == 'index.html' else f'{posixpath.relpath("index.html", posixpath.dirname(filename))}#experiencia'
             experience_link = f'href="{experience_href}">Experiencia</a>'
             self.assertLess(nav.index('>Inicio</a>'), nav.index(experience_link), filename)
@@ -125,6 +131,7 @@ class Portfolio(unittest.TestCase):
             i['isExample'] for key in ('projects', 'events', 'certifications') for i in load(key)
         ))
         cert_section = text.split('<section class="block" id="certificaciones">', 1)[1].split('</section>', 1)[0]
+        self.assertIn('<div class="grid">', cert_section)
         certs = Document(cert_section).tags
         images = [a['src'] for t, a in certs if t == 'img' and a.get('class') == 'badge']
         self.assertEqual(images, ['src/images/certifications/' + i['image'] for i in load('certifications')])

@@ -10,7 +10,7 @@ for (const eventName of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
 }
 
 document.querySelectorAll(
-  'a[href="#experiencia"], a[href="#proyectos"], a[href="#certificaciones"], a[href="#eventos"]',
+  'a[href="#inicio"], a[href="#experiencia"], a[href="#proyectos"], a[href="#certificaciones"], a[href="#eventos"]',
 ).forEach((link) => {
   const section = document.querySelector(link.getAttribute('href'));
   if (!section) return;
@@ -24,7 +24,7 @@ document.querySelectorAll(
     const start = window.scrollY;
     const topPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const destination = Math.max(0, Math.min(
+    const destination = link.hash === '#inicio' ? 0 : Math.max(0, Math.min(
       section.getBoundingClientRect().top + start - topPadding,
       maxScroll,
     ));

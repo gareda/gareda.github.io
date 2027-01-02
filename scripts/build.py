@@ -70,12 +70,14 @@ def page(section, title, description, body, profile, base, filename):
         'certifications': '#certificaciones' if filename == ROUTES['index'] else f'{home_url}#certificaciones',
         'events': '#eventos' if filename == ROUTES['index'] else f'{home_url}#eventos',
     }
+    home_href = '#inicio' if filename == ROUTES['index'] else home_url
+    header_id = ' id="inicio"' if filename == ROUTES['index'] else ''
     name = esc(profile['firstName'] + ' ' + profile['lastName'])
     title = f'{name} · {title}' if section == 'index' else f'{title} · {name}'
     nav = ''
     for key, label in NAV.items():
         current = ' aria-current="page"' if filename == ROUTES[key] else (' aria-current="location"' if section == key else '')
-        href = section_hrefs.get(key, posixpath.relpath(ROUTES[key], folder))
+        href = section_hrefs.get(key, '#inicio' if filename == ROUTES['index'] else posixpath.relpath(ROUTES[key], folder))
         nav += f'<a href="{href}"{current}>{label}</a>'
         if key == 'index':
             nav += f'<a href="{experience_href}">Experiencia</a>'
@@ -100,8 +102,8 @@ def page(section, title, description, body, profile, base, filename):
 {scroll_script}  </head>
 <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
-  <header><div class="wrap bar">
-    <a class="logo" href="{home_url}" aria-label="{name}, inicio">{name[0]}{esc(profile['lastName'][0])}<span>.</span></a>
+  <header{header_id}><div class="wrap bar">
+    <a class="logo" href="{home_href}" aria-label="{name}, inicio">{name[0]}{esc(profile['lastName'][0])}<span>.</span></a>
     <nav aria-label="Principal">{nav}</nav>
     <a class="button outline" href="#contacto">Contacto {icon('external')}</a>
   </div></header>
@@ -162,7 +164,7 @@ def home(p, projects=None, certifications=None, events=None, details=True):
     </section>
     <section class="block" id="experiencia"><h2>Experiencia</h2><div class="timeline">{''.join(jobs)}</div></section>
     <section class="block" id="proyectos"><h2>Proyectos</h2>{project_filters}<div class="grid two-column">{project_cards}</div></section>
-    <section class="block" id="certificaciones"><h2>Certificaciones</h2><div class="grid two-column">{certification_cards}</div></section>
+    <section class="block" id="certificaciones"><h2>Certificaciones</h2><div class="grid">{certification_cards}</div></section>
     <section class="block" id="eventos"><h2>Eventos</h2><div class="grid two-column">{event_cards}</div></section>
     '''
 
