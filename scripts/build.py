@@ -135,10 +135,6 @@ def home(p, projects=None, certifications=None, events=None, details=True):
         project(item, f'src/pages/projects/{item["id"]}.html' if details else '')
         for item in projects
     )
-    sectors = sorted({item['sector'] for item in projects})
-    options = ''.join(f'<option>{esc(sector)}</option>' for sector in sectors)
-    project_filters = f'''<label hidden>Sector <select><option value="">Todos los sectores</option>{options}</select></label>
-      <output aria-live="polite"></output><script defer src="src/filters.js"></script>''' if sectors else ''
     certification_cards = ''.join(credential_or_event(item, True, 'src/') for item in certifications)
     event_cards = ''.join(credential_or_event(item, False, 'src/') for item in events)
     return f'''
@@ -163,7 +159,7 @@ def home(p, projects=None, certifications=None, events=None, details=True):
       </div>
     </section>
     <section class="block" id="experiencia"><h2>Experiencia</h2><div class="timeline">{''.join(jobs)}</div></section>
-    <section class="block" id="proyectos"><h2>Proyectos</h2>{project_filters}<div class="grid two-column">{project_cards}</div></section>
+    <section class="block" id="proyectos"><h2>Proyectos</h2><div class="grid two-column">{project_cards}</div></section>
     <section class="block" id="certificaciones"><h2>Certificaciones</h2><div class="grid">{certification_cards}</div></section>
     <section class="block" id="eventos"><h2>Eventos</h2><div class="grid two-column">{event_cards}</div></section>
     '''
@@ -191,7 +187,7 @@ def project(item, url='', detail=False):
         return f'''<article class="detail"><a href="../../../index.html#proyectos">← Volver a proyectos</a>
           {example(item)}<h1>{title}</h1>{summary}<h2>El proyecto</h2><p>{esc(item['details'])}</p></article>'''
     action = f'<b class="action">Ver proyecto {icon("arrow")}</b>' if url else ''
-    return card(item, f'<h2>{title}</h2>{summary}{action}', url, f' data-sector="{esc(item["sector"])}"')
+    return card(item, f'<h2>{title}</h2>{summary}{action}', url)
 
 
 def credential_or_event(item, cert, prefix='../'):

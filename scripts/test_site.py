@@ -101,6 +101,18 @@ class Portfolio(unittest.TestCase):
         for font in re.findall(r"url\('([^']+)'\)", css.read_text()):
             self.assertTrue((css.parent / font).is_file(), font)
 
+    def test_projects_have_no_filter(self):
+        for enabled in (True, False):
+            for name, text in render(enabled).items():
+                self.assertNotIn('filters.js', text, name)
+                self.assertNotIn('data-sector', text, name)
+                if name == 'index.html':
+                    self.assertNotIn('<select', text)
+                    self.assertNotIn('<output', text)
+                    project_section = text.split('<section class="block" id="proyectos">', 1)[1].split('</section>', 1)[0]
+                    cards = [attrs for tag, attrs in Document(project_section).tags if attrs.get('class') == 'card']
+                    self.assertEqual(len(cards), len(load('projects')))
+
     def test_details_switch(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -111,7 +123,8 @@ class Portfolio(unittest.TestCase):
                 build(root, enabled)
                 home = (root / 'index.html').read_text()
                 listing = (root / 'src/pages/projects.html').read_text()
-                cards = [(t, a) for t, a in Document(home).tags if 'data-sector' in a]
+                project_section = home.split('<section class="block" id="proyectos">', 1)[1].split('</section>', 1)[0]
+                cards = [(t, a) for t, a in Document(project_section).tags if a.get('class') == 'card']
                 self.assertEqual(len(cards), len(load('projects')))
                 self.assertNotIn('data-sector', listing)
                 self.assertIn('../../index.html#proyectos', listing)
